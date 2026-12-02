@@ -1,0 +1,119 @@
+@model BookingViewModel
+@{
+    ViewData["Title"] = Model.IsCounterSale ? "Bán vé tại quầy" : "Đặt vé";
+}
+<h1 class="page-title mb-3">
+    <i class="bi bi-cart-plus"></i> @ViewData["Title"] - chuyến @Model.Trip.TripCode
+</h1>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-white fw-semibold">Thông tin chuyến tàu</div>
+            <div class="card-body p-2">
+                <partial name="_TripInfo" model="Model.Trip" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <form asp-action="Create" method="post" id="bookingForm">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <input type="hidden" asp-for="Input.TripId" />
+            <input type="hidden" asp-for="Input.SeatNumber" />
+
+            <div class="card mb-3">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">1. Chọn ghế</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="reloadSeats">
+                        <i class="bi bi-arrow-repeat"></i> Cập nhật
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="seat-legend small mb-2">
+                        <span class="bg-white"></span>Còn trống
+                        <span class="ms-3" style="background:#dee2e6"></span>Đã bán
+                        <span class="ms-3" style="background:#198754"></span>Đang chọn
+                    </div>
+                    <div id="seatMap" class="seat-map"></div>
+                    <div class="mt-2">
+                        Ghế đã chọn: <strong id="selectedSeat" class="text-success">chưa chọn</strong>
+                        <span asp-validation-for="Input.SeatNumber" class="text-danger small ms-2"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header bg-white fw-semibold">2. Thông tin hành khách</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="Input.PassengerName" class="form-label"></label>
+                        <input asp-for="Input.PassengerName" class="form-control" />
+                        <span asp-validation-for="Input.PassengerName" class="text-danger small"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Input.PassengerIdCard" class="form-label"></label>
+                            <input asp-for="Input.PassengerIdCard" class="form-control" />
+                            <span asp-validation-for="Input.PassengerIdCard" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Input.PassengerPhone" class="form-label"></label>
+                            <input asp-for="Input.PassengerPhone" class="form-control" />
+                            <span asp-validation-for="Input.PassengerPhone" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header bg-white fw-semibold">3. Thanh toán (mô phỏng)</div>
+                <div class="card-body">
+                    @foreach (PaymentMethod method in Enum.GetValues(typeof(PaymentMethod)))
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" asp-for="Input.PaymentMethod"
+                                   value="@method" id="pay_@method" />
+                            <label class="form-check-label" for="pay_@method">@method.EnumName()</label>
+                        </div>
+                    }
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <div>Tổng tiền: <span class="fs-5 fw-bold text-danger">@DisplayHelper.Money(Model.Trip.TicketPrice)</span></div>
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check2-circle"></i> @(Model.IsCounterSale ? "Xuất vé" : "Thanh toán & đặt vé")
+                        </button>
+                    </div>
+                    <p class="small text-muted mt-2 mb-0">Hệ thống mô phỏng thanh toán thành công ngay khi xác nhận, không kết nối cổng thanh toán thật.</p>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/seatmap.js" asp-append-version="true"></script>
+    <script>
+        // Trường ẩn SeatNumber cũng cần được jQuery Validation kiểm tra
+        $.validator.setDefaults({ ignore: [] });
+
+        const seatInput = document.getElementById('Input_SeatNumber');
+        const seatLabel = document.getElementById('selectedSeat');
+        const seatsUrl = '@Url.Action("Seats", "Booking", new { tripId = Model.Trip.TripId })';
+
+        function selectSeat(n, validate = true) {
+            seatInput.value = n;
+            seatLabel.textContent = n > 0 ? 'Ghế số ' + n : 'chưa chọn';
+            if (validate && n > 0) $(seatInput).valid();   // xóa thông báo lỗi "chưa chọn ghế"
+        }
+
+        function reloadSeats() {
+            const current = parseInt(seatInput.value || '0', 10);
+            selectSeat(current, false);
+            loadSeatMap(seatsUrl, document.getElementById('seatMap'), selectSeat, current);
+        }
+
+        document.getElementById('reloadSeats').addEventListener('click', reloadSeats);
+        reloadSeats();
+    </script>
+}

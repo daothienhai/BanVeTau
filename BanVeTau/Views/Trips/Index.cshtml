@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "Quản lý chuyến tàu";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="page-title"><i class="bi bi-clock-history"></i> Quản lý chuyến tàu (lịch trình)</h1>
+    <a class="btn btn-success" asp-action="Create"><i class="bi bi-plus-lg"></i> Thêm chuyến</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form id="filterForm" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="keyword">Từ khóa</label>
+                <input type="search" id="keyword" name="keyword" class="form-control" placeholder="Mã chuyến, mã tàu..." />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="routeId">Tuyến</label>
+                <select id="routeId" name="routeId" class="form-select" asp-items="ViewBag.Routes">
+                    <option value="">-- Tất cả tuyến --</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="date">Ngày khởi hành</label>
+                <input type="date" id="date" name="date" class="form-control" />
+            </div>
+            <div class="col-md-1 d-grid">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="listContainer"></div>
+
+@section Scripts {
+    <script>
+        initAjaxList({ container: '#listContainer', url: '@Url.Action("List")', form: '#filterForm' });
+    </script>
+}

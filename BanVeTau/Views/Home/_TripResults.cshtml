@@ -1,0 +1,60 @@
+@model List<TripItemViewModel>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info"><i class="bi bi-info-circle"></i> Không tìm thấy chuyến tàu phù hợp. Vui lòng chọn ngày hoặc ga khác.</div>
+}
+else
+{
+    <p class="text-muted small mb-2">Tìm thấy @Model.Count chuyến tàu</p>
+    <div class="row g-3">
+        @foreach (var trip in Model)
+        {
+            <div class="col-md-6">
+                <div class="card trip-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <span class="badge bg-primary">@trip.TrainCode</span>
+                                <span class="fw-semibold ms-1">@trip.RouteName</span>
+                            </div>
+                            <div class="price">@DisplayHelper.Money(trip.TicketPrice)</div>
+                        </div>
+                        <div class="row mt-3 text-center">
+                            <div class="col-5">
+                                <div class="fs-5 fw-bold">@trip.DepartureTime.ToString("HH:mm")</div>
+                                <div class="small text-muted">@DisplayHelper.DateText(trip.DepartureTime)</div>
+                                <div class="small">@trip.FromStation</div>
+                            </div>
+                            <div class="col-2 d-flex align-items-center justify-content-center">
+                                <i class="bi bi-arrow-right fs-4 text-primary"></i>
+                            </div>
+                            <div class="col-5">
+                                <div class="fs-5 fw-bold">@trip.ArrivalTime.ToString("HH:mm")</div>
+                                <div class="small text-muted">@DisplayHelper.DateText(trip.ArrivalTime)</div>
+                                <div class="small">@trip.ToStation</div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <small class="text-muted">
+                                <i class="bi bi-clock"></i> @DisplayHelper.Duration(trip.DepartureTime, trip.ArrivalTime)
+                                &nbsp;|&nbsp;
+                                <i class="bi bi-person-check"></i> Còn <strong>@trip.AvailableSeats</strong>/@trip.TotalSeats ghế
+                            </small>
+                            @if (trip.CanBook)
+                            {
+                                <a class="btn btn-sm btn-success" asp-controller="Booking" asp-action="Create" asp-route-tripId="@trip.TripId">
+                                    <i class="bi bi-cart-plus"></i> Đặt vé
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Hết vé</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

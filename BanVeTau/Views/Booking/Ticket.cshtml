@@ -1,0 +1,22 @@
+@model Ticket
+@{
+    ViewData["Title"] = "Vé " + Model.TicketCode;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <partial name="_TicketCard" model="Model" />
+
+        <div class="d-flex gap-2 mt-3 no-print">
+            <button type="button" class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer"></i> In vé</button>
+            @if (User.IsInRole(AppRoles.Customer))
+            {
+                <a class="btn btn-outline-secondary" asp-controller="MyTickets" asp-action="Index"><i class="bi bi-ticket-perforated"></i> Vé của tôi</a>
+            }
+            else
+            {
+                <a class="btn btn-outline-secondary" asp-controller="Tickets" asp-action="Index"><i class="bi bi-receipt"></i> Quản lý vé</a>
+            }
+            <a class="btn btn-primary ms-auto" asp-controller="Home" asp-action="Index"><i class="bi bi-search"></i> Đặt vé khác</a>
+        </div>
+    </div>
+</div>

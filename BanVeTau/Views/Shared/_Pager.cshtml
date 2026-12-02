@@ -1,0 +1,28 @@
+@* Thanh phân trang dùng chung. Các link có data-page để JavaScript nạp trang bằng Ajax. *@
+@model (int PageIndex, int TotalPages, int TotalCount)
+@if (Model.TotalPages > 1)
+{
+    int start = Math.Max(1, Model.PageIndex - 2);
+    int end = Math.Min(Model.TotalPages, Model.PageIndex + 2);
+    <nav class="d-flex justify-content-between align-items-center mt-2" aria-label="Phân trang">
+        <small class="text-muted">Trang @Model.PageIndex / @Model.TotalPages (tổng @Model.TotalCount bản ghi)</small>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(Model.PageIndex <= 1 ? "disabled" : "")">
+                <a class="page-link" href="#" data-page="@(Model.PageIndex - 1)">&laquo;</a>
+            </li>
+            @for (int i = start; i <= end; i++)
+            {
+                <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                    <a class="page-link" href="#" data-page="@i">@i</a>
+                </li>
+            }
+            <li class="page-item @(Model.PageIndex >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" href="#" data-page="@(Model.PageIndex + 1)">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+}
+else
+{
+    <small class="text-muted">Tổng @Model.TotalCount bản ghi</small>
+}

@@ -1,0 +1,40 @@
+@model TicketFilterViewModel
+@{
+    ViewData["Title"] = "Quản lý vé";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="page-title"><i class="bi bi-receipt"></i> Quản lý vé</h1>
+    <a class="btn btn-success" asp-controller="Home" asp-action="Index"><i class="bi bi-cart-plus"></i> Bán vé tại quầy</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form id="filterForm" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label asp-for="Keyword" class="form-label"></label>
+                <input asp-for="Keyword" type="search" class="form-control" placeholder="Mã vé, tên, SĐT, CCCD..." />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<TicketStatus>()">
+                    <option value="">-- Tất cả --</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="DepartureDate" class="form-label"></label>
+                <input asp-for="DepartureDate" type="date" class="form-control" />
+            </div>
+            <div class="col-md-1 d-grid">
+                <button type="submit" class="btn btn-primary" title="Tìm"><i class="bi bi-search"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="listContainer"></div>
+
+@section Scripts {
+    <script>
+        initAjaxList({ container: '#listContainer', url: '@Url.Action("List")', form: '#filterForm' });
+    </script>
+}

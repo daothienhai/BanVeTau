@@ -1,0 +1,88 @@
+@model TripSearchViewModel
+@{
+    ViewData["Title"] = "Tìm vé tàu";
+}
+
+<div class="search-box p-4 mb-4">
+    <h1 class="h3 fw-bold mb-1"><i class="bi bi-train-front"></i> Đặt vé tàu trực tuyến</h1>
+    <p class="mb-3 opacity-75">Chọn ga đi, ga đến và ngày khởi hành để tìm chuyến tàu phù hợp.</p>
+
+    <!-- Form GET: không thay đổi dữ liệu nên không cần AntiForgery token -->
+    <form id="searchForm" asp-controller="Home" asp-action="Search" method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label asp-for="FromStationId" class="form-label"></label>
+            <select asp-for="FromStationId" asp-items="ViewBag.Stations" class="form-select">
+                <option value="">-- Tất cả --</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="ToStationId" class="form-label"></label>
+            <select asp-for="ToStationId" asp-items="ViewBag.Stations" class="form-select">
+                <option value="">-- Tất cả --</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="TravelDate" class="form-label"></label>
+            <input asp-for="TravelDate" type="date" class="form-control" min="@AppClock.Today.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-warning fw-semibold"><i class="bi bi-search"></i> Tìm chuyến</button>
+        </div>
+    </form>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0" id="resultTitle">Các chuyến tàu sắp khởi hành</h2>
+    <button type="button" id="btnSwap" class="btn btn-sm btn-outline-secondary" title="Đổi chiều ga đi - ga đến">
+        <i class="bi bi-arrow-left-right"></i> Đổi chiều
+    </button>
+</div>
+
+<!-- Kết quả tìm kiếm được nạp bằng Ajax (Partial View _TripResults) -->
+<div id="tripResults">
+    <div class="text-center text-muted py-5"><div class="spinner-border text-primary"></div></div>
+</div>
+
+@section Scripts {
+    <script>
+        // Tìm chuyến bằng jQuery Ajax -> nhận HTML (Partial View) -> chèn vào #tripResults
+        function searchTrips() {
+            const $result = $('#tripResults');
+            $result.addClass('loading');
+            $.ajax({
+                url: '@Url.Action("Search", "Home")',
+                type: 'GET',
+                data: $('#searchForm').serialize(),
+                success: function (html) {
+                    $result.html(html);
+                    const hasFilter = $('#FromStationId').val() || $('#ToStationId').val() || $('#TravelDate').val();
+                    $('#resultTitle').text(hasFilter ? 'Kết quả tìm kiếm' : 'Các chuyến tàu sắp khởi hành');
+                },
+                error: function () {
+                    $result.html('<div class="alert alert-danger">Không tải được dữ liệu, vui lòng thử lại.</div>');
+                },
+                complete: function () { $result.removeClass('loading'); }
+            });
+        }
+
+        $('#searchForm').on('submit', function (e) {
+            e.preventDefault();   // chặn submit thường -> không tải lại trang
+            searchTrips();
+        });
+
+        $('#btnSwap').on('click', function () {
+            const from = $('#FromStationId').val();
+            $('#FromStationId').val($('#ToStationId').val());
+            $('#ToStationId').val(from);
+            searchTrips();
+        });
+                // Chỉ cho bấm "Đổi chiều" khi đã chọn ít nhất một ga
+        function updateSwapButton() {
+            const hasStation = $('#FromStationId').val() || $('#ToStationId').val();
+            $('#btnSwap').prop('disabled', !hasStation);
+        }
+        $('#FromStationId, #ToStationId').on('change', updateSwapButton);
+        updateSwapButton();
+        searchTrips();   // tải danh sách ngay khi mở trang
+    </script>
+}

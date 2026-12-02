@@ -1,0 +1,71 @@
+@model PaginatedList<TripItemViewModel>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover table-sm mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã chuyến</th>
+                    <th>Tàu</th>
+                    <th>Tuyến</th>
+                    <th>Khởi hành</th>
+                    <th>Đến nơi</th>
+                    <th class="text-end">Giá vé</th>
+                    <th class="text-center">Đã bán</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="9" class="text-center text-muted py-4">Không có dữ liệu.</td></tr>
+                }
+                @foreach (var t in Model)
+                {
+                    bool upcoming = t.DepartureTime > AppClock.Now;
+                    <tr>
+                        <td class="fw-semibold">@t.TripCode</td>
+                        <td><span class="badge bg-primary">@t.TrainCode</span></td>
+                        <td>@t.RouteName</td>
+                        <td>@DisplayHelper.DateTimeText(t.DepartureTime)</td>
+                        <td>@DisplayHelper.DateTimeText(t.ArrivalTime)</td>
+                        <td class="text-end">@DisplayHelper.Money(t.TicketPrice)</td>
+                        <td class="text-center">@t.SoldSeats/@t.TotalSeats</td>
+                        <td>
+                            @if (t.Status == TripStatus.Cancelled)
+                            {
+                                <span class="badge bg-danger">Đã hủy</span>
+                            }
+                            else if (!upcoming)
+                            {
+                                <span class="badge bg-secondary">Đã khởi hành</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Đang mở bán</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-info" asp-action="Details" asp-route-id="@t.TripId" title="Chi tiết"><i class="bi bi-eye"></i></a>
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@t.TripId" title="Sửa"><i class="bi bi-pencil"></i></a>
+                            @if (t.Status == TripStatus.Open && upcoming)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-warning" title="Hủy chuyến"
+                                        data-action-url="@Url.Action("Cancel", new { id = t.TripId })"
+                                        data-confirm="Hủy chuyến @t.TripCode? Toàn bộ @t.SoldSeats vé đã bán sẽ bị hủy và hoàn tiền.">
+                                    <i class="bi bi-slash-circle"></i>
+                                </button>
+                            }
+                            <button type="button" class="btn btn-sm btn-outline-danger" title="Xóa"
+                                    data-action-url="@Url.Action("Delete", new { id = t.TripId })"
+                                    data-confirm="Xóa chuyến @t.TripCode?">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pager" model="(Model.PageIndex, Model.TotalPages, Model.TotalCount)" />

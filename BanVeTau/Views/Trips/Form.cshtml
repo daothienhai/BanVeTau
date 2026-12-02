@@ -1,0 +1,65 @@
+@model TripInput
+@{
+    bool isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Sửa chuyến tàu" : "Thêm chuyến tàu";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">@ViewData["Title"]</h1>
+                <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="Status" />
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="TripCode" class="form-label"></label>
+                            <input asp-for="TripCode" class="form-control text-uppercase" placeholder="VD: SE1-251220" />
+                            <span asp-validation-for="TripCode" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label asp-for="TrainRouteId" class="form-label"></label>
+                            <select asp-for="TrainRouteId" asp-items="ViewBag.Routes" class="form-select">
+                                <option value="0">-- Chọn tuyến --</option>
+                            </select>
+                            <span asp-validation-for="TrainRouteId" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="TrainId" class="form-label"></label>
+                        <select asp-for="TrainId" asp-items="ViewBag.Trains" class="form-select">
+                            <option value="0">-- Chọn tàu --</option>
+                        </select>
+                        <span asp-validation-for="TrainId" class="text-danger small"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="DepartureTime" class="form-label"></label>
+                            <input asp-for="DepartureTime" type="datetime-local" class="form-control" />
+                            <span asp-validation-for="DepartureTime" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ArrivalTime" class="form-label"></label>
+                            <input asp-for="ArrivalTime" type="datetime-local" class="form-control" />
+                            <span asp-validation-for="ArrivalTime" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="TicketPrice" class="form-label"></label>
+                        <input asp-for="TicketPrice" type="number" step="1000" class="form-control" />
+                        <span asp-validation-for="TicketPrice" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Lưu</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

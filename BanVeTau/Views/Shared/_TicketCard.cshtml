@@ -1,0 +1,61 @@
+@* Hiển thị một vé tàu (dùng chung cho trang xem vé) *@
+@model Ticket
+@{
+    var trip = Model.Trip!;
+    var route = trip.TrainRoute!;
+}
+<div class="ticket-print p-4">
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <div class="text-primary fw-bold fs-5"><i class="bi bi-train-front"></i> VÉ TÀU HỎA</div>
+            <div class="small text-muted">Mã vé</div>
+            <div class="fs-4 fw-bold font-monospace">@Model.TicketCode</div>
+        </div>
+        <div class="text-end">
+            @if (Model.Status == TicketStatus.Paid)
+            {
+                <span class="badge bg-success fs-6">@Model.Status.EnumName()</span>
+            }
+            else
+            {
+                <span class="badge bg-danger fs-6">@Model.Status.EnumName()</span>
+                @if (Model.CancelledAt.HasValue)
+                {
+                    <div class="small text-muted mt-1">Hủy lúc @DisplayHelper.DateTimeText(Model.CancelledAt.Value)</div>
+                }
+            }
+        </div>
+    </div>
+    <hr />
+    <div class="row text-center mb-3">
+        <div class="col-5">
+            <div class="fs-4 fw-bold">@trip.DepartureTime.ToString("HH:mm")</div>
+            <div>@DisplayHelper.DateText(trip.DepartureTime)</div>
+            <div class="fw-semibold">@route.DepartureStation?.Name</div>
+        </div>
+        <div class="col-2 d-flex flex-column align-items-center justify-content-center">
+            <i class="bi bi-arrow-right fs-3 text-primary"></i>
+            <small>@trip.Train?.Code</small>
+        </div>
+        <div class="col-5">
+            <div class="fs-4 fw-bold">@trip.ArrivalTime.ToString("HH:mm")</div>
+            <div>@DisplayHelper.DateText(trip.ArrivalTime)</div>
+            <div class="fw-semibold">@route.ArrivalStation?.Name</div>
+        </div>
+    </div>
+    <div class="row g-2 small">
+        <div class="col-6"><span class="text-muted">Hành khách:</span> <strong>@Model.PassengerName</strong></div>
+        <div class="col-6"><span class="text-muted">CCCD/Hộ chiếu:</span> @Model.PassengerIdCard</div>
+        <div class="col-6"><span class="text-muted">Điện thoại:</span> @Model.PassengerPhone</div>
+        <div class="col-6"><span class="text-muted">Chuyến:</span> @trip.TripCode (@route.Name)</div>
+        <div class="col-6"><span class="text-muted">Số ghế:</span> <strong class="fs-5">@Model.SeatNumber</strong></div>
+        <div class="col-6"><span class="text-muted">Giá vé:</span> <strong class="text-danger">@DisplayHelper.Money(Model.Price)</strong></div>
+        <div class="col-6"><span class="text-muted">Thanh toán:</span> @Model.PaymentMethod.EnumName()</div>
+        <div class="col-6"><span class="text-muted">Thời gian đặt:</span> @DisplayHelper.DateTimeText(Model.BookedAt)</div>
+        <div class="col-12">
+            <span class="text-muted">Kênh bán:</span>
+            @(Model.SoldBy != null ? $"Tại quầy - NV {Model.SoldBy.FullName}" : "Đặt vé trực tuyến")
+        </div>
+    </div>
+    <p class="small text-muted mt-3 mb-0">Quý khách vui lòng có mặt tại ga trước giờ tàu chạy 30 phút và mang theo giấy tờ tùy thân.</p>
+</div>

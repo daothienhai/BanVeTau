@@ -1,0 +1,66 @@
+@model PaginatedList<UserItemViewModel>
+@{
+    var currentUserId = ViewBag.CurrentUserId as string;
+}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Họ tên</th>
+                    <th>Email</th>
+                    <th>Điện thoại</th>
+                    <th style="width:200px">Vai trò</th>
+                    <th>Ngày tạo</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Không có dữ liệu.</td></tr>
+                }
+                @foreach (var u in Model)
+                {
+                    bool isMe = u.Id == currentUserId;
+                    <tr>
+                        <td class="fw-semibold">@u.FullName @if (isMe) { <span class="badge bg-info text-dark">Bạn</span> }</td>
+                        <td>@u.Email</td>
+                        <td>@u.PhoneNumber</td>
+                        <td>
+                            <select class="form-select form-select-sm role-select" data-id="@u.Id" disabled="@isMe">
+                                @foreach (var r in AppRoles.All)
+                                {
+                                    <option value="@r" selected="@(r == u.Role)">@AppRoles.DisplayName(r)</option>
+                                }
+                            </select>
+                        </td>
+                        <td>@DisplayHelper.DateText(u.CreatedAt)</td>
+                        <td>
+                            @if (u.IsLocked)
+                            {
+                                <span class="badge bg-danger">Đã khóa</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Hoạt động</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (!isMe)
+                            {
+                                <button type="button" class="btn btn-sm @(u.IsLocked ? "btn-outline-success" : "btn-outline-danger")"
+                                        data-action-url="@Url.Action("ToggleLock", new { id = u.Id })"
+                                        data-confirm="@(u.IsLocked ? "Mở khóa" : "Khóa") tài khoản @u.Email?">
+                                    <i class="bi @(u.IsLocked ? "bi-unlock" : "bi-lock")"></i> @(u.IsLocked ? "Mở khóa" : "Khóa")
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pager" model="(Model.PageIndex, Model.TotalPages, Model.TotalCount)" />

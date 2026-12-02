@@ -1,0 +1,55 @@
+@model PaginatedList<Ticket>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover table-sm mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã vé</th>
+                    <th>Hành khách</th>
+                    <th>Chuyến</th>
+                    <th>Khởi hành</th>
+                    <th class="text-center">Ghế</th>
+                    <th class="text-end">Giá</th>
+                    <th>Kênh</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="9" class="text-center text-muted py-4">Không có vé phù hợp.</td></tr>
+                }
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td class="font-monospace small">@t.TicketCode</td>
+                        <td>@t.PassengerName<br /><small class="text-muted">@t.PassengerPhone</small></td>
+                        <td>@t.Trip!.TripCode<br /><small class="text-muted">@t.Trip.TrainRoute!.Name</small></td>
+                        <td>@DisplayHelper.DateTimeText(t.Trip.DepartureTime)</td>
+                        <td class="text-center">@t.SeatNumber</td>
+                        <td class="text-end">@DisplayHelper.Money(t.Price)</td>
+                        <td><small>@(t.SoldBy != null ? "Tại quầy" : "Online")</small></td>
+                        <td>
+                            <span class="badge @(t.Status == TicketStatus.Paid ? "bg-success" : "bg-danger")">@t.Status.EnumName()</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-controller="Booking" asp-action="Ticket" asp-route-code="@t.TicketCode" title="Xem vé">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            @if (t.Status == TicketStatus.Paid && t.Trip.DepartureTime > AppClock.Now)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Hủy vé"
+                                        data-action-url="@Url.Action("Cancel", "Tickets", new { id = t.Id })"
+                                        data-confirm="Hủy vé @t.TicketCode và hoàn tiền cho khách?">
+                                    <i class="bi bi-x-circle"></i>
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pager" model="(Model.PageIndex, Model.TotalPages, Model.TotalCount)" />

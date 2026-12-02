@@ -1,0 +1,135 @@
+@{
+    ViewData["Title"] = "Lịch trình tàu chạy";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="page-title"><i class="bi bi-calendar3"></i> Lịch trình tàu chạy</h1>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form id="scheduleForm" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label" for="date">Ngày</label>
+                <input type="date" id="date" name="date" class="form-control" value="@AppClock.Today.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-5">
+                <label class="form-label" for="routeId">Tuyến</label>
+                <select id="routeId" name="routeId" class="form-select" asp-items="ViewBag.Routes">
+                    <option value="">-- Tất cả tuyến --</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="button" class="btn btn-outline-primary" id="prevDay"><i class="bi bi-chevron-left"></i></button>
+                <button type="button" class="btn btn-outline-primary" id="nextDay"><i class="bi bi-chevron-right"></i></button>
+                <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-arrow-repeat"></i> Xem lịch</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex justify-content-between">
+            <h2 class="h6" id="scheduleTitle"></h2>
+            <small class="text-muted" id="generatedAt" title="Dữ liệu được cache 60 giây (Response Cache)"></small>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover table-sm mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã chuyến</th>
+                        <th>Tàu</th>
+                        <th>Tuyến</th>
+                        <th>Khởi hành</th>
+                        <th>Đến nơi</th>
+                        <th>Thời gian</th>
+                        <th class="text-end">Giá vé</th>
+                        <th class="text-center">Ghế trống</th>
+                        <th>Trạng thái</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const bookUrl = '@Url.Action("Create", "Booking")';
+        const tbody = document.getElementById('scheduleBody');
+
+        // Tạo ô bảng bằng textContent để chống XSS
+        function cell(text, className) {
+            const td = document.createElement('td');
+            td.textContent = text;
+            if (className) td.className = className;
+            return td;
+        }
+
+        // Gọi API JSON bằng Fetch API (Bài 7). API có [ResponseCache] 60 giây (Bài 9).
+        async function loadSchedule() {
+            const form = document.getElementById('scheduleForm');
+            const params = new URLSearchParams(new FormData(form));
+            tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4"><div class="spinner-border text-primary"></div></td></tr>';
+
+            try {
+                const response = await fetch('@Url.Action("Data", "Schedule")?' + params.toString());
+                if (!response.ok) throw new Error(response.status);
+                const data = await response.json();
+
+                document.getElementById('scheduleTitle').textContent = `Ngày ${data.date} - ${data.trips.length} chuyến`;
+                document.getElementById('generatedAt').textContent = `Dữ liệu lấy lúc ${data.generatedAt}`;
+                tbody.innerHTML = '';
+
+                if (data.trips.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Không có chuyến tàu nào.</td></tr>';
+                    return;
+                }
+
+                data.trips.forEach(t => {
+                    const tr = document.createElement('tr');
+                    tr.appendChild(cell(t.tripCode, 'fw-semibold'));
+                    tr.appendChild(cell(t.trainCode));
+                    tr.appendChild(cell(t.routeName));
+                    tr.appendChild(cell(t.departure));
+                    tr.appendChild(cell(t.arrival));
+                    tr.appendChild(cell(t.duration));
+                    tr.appendChild(cell(t.price, 'text-end'));
+                    tr.appendChild(cell(`${t.availableSeats}/${t.totalSeats}`, 'text-center'));
+                    tr.appendChild(cell(t.status));
+
+                    const action = document.createElement('td');
+                    if (t.canBook) {
+                        const a = document.createElement('a');
+                        a.href = `${bookUrl}?tripId=${t.tripId}`;
+                        a.className = 'btn btn-sm btn-success';
+                        a.textContent = 'Đặt vé';
+                        action.appendChild(a);
+                    }
+                    tr.appendChild(action);
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="10" class="text-danger text-center py-4">Không tải được lịch trình.</td></tr>';
+            }
+        }
+
+        function shiftDay(days) {
+            const input = document.getElementById('date');
+            const d = input.value ? new Date(input.value + 'T00:00:00') : new Date();
+            d.setDate(d.getDate() + days);
+            const pad = n => String(n).padStart(2, '0');
+            input.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+            loadSchedule();
+        }
+
+        document.getElementById('scheduleForm').addEventListener('submit', e => { e.preventDefault(); loadSchedule(); });
+        document.getElementById('routeId').addEventListener('change', loadSchedule);
+        document.getElementById('date').addEventListener('change', loadSchedule);
+        document.getElementById('prevDay').addEventListener('click', () => shiftDay(-1));
+        document.getElementById('nextDay').addEventListener('click', () => shiftDay(1));
+        loadSchedule();
+    </script>
+}

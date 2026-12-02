@@ -1,0 +1,87 @@
+@model List<Ticket>
+@{
+    ViewData["Title"] = "Vé của tôi";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="page-title"><i class="bi bi-ticket-perforated"></i> Vé của tôi</h1>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index"><i class="bi bi-plus-lg"></i> Đặt vé mới</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Bạn chưa đặt vé nào.</div>
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã vé</th>
+                        <th>Chuyến</th>
+                        <th>Khởi hành</th>
+                        <th class="text-center">Ghế</th>
+                        <th>Hành khách</th>
+                        <th class="text-end">Giá</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model)
+                    {
+                        var canCancel = t.Status == TicketStatus.Paid && t.Trip!.DepartureTime > AppClock.Now.AddHours(2);
+                        <tr id="ticket-@t.Id">
+                            <td class="font-monospace">@t.TicketCode</td>
+                            <td>@t.Trip!.TrainRoute!.Name<br /><small class="text-muted">@t.Trip.TripCode</small></td>
+                            <td>@DisplayHelper.DateTimeText(t.Trip.DepartureTime)</td>
+                            <td class="text-center">@t.SeatNumber</td>
+                            <td>@t.PassengerName</td>
+                            <td class="text-end">@DisplayHelper.Money(t.Price)</td>
+                            <td class="status-cell">
+                                <span class="badge @(t.Status == TicketStatus.Paid ? "bg-success" : "bg-danger")">@t.Status.EnumName()</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" asp-controller="Booking" asp-action="Ticket" asp-route-code="@t.TicketCode">
+                                    <i class="bi bi-eye"></i> Xem
+                                </a>
+                                @if (canCancel)
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-danger btn-cancel"
+                                            data-id="@t.Id" data-code="@t.TicketCode">
+                                        <i class="bi bi-x-circle"></i> Hủy
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="small text-muted mt-2">Vé chỉ được hủy trực tuyến trước giờ tàu chạy ít nhất 2 tiếng. Tiền vé được hoàn lại (mô phỏng).</p>
+}
+
+@section Scripts {
+    <script>
+        // Hủy vé bằng Ajax (Fetch API POST + AntiForgery token), cập nhật dòng mà không tải lại trang
+        document.querySelectorAll('.btn-cancel').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                if (!confirm(`Bạn chắc chắn muốn hủy vé ${btn.dataset.code}?`)) return;
+                btn.disabled = true;
+
+                const result = await postAction('@Url.Action("Cancel", "MyTickets")', { id: btn.dataset.id });
+                showToast(result.message, result.success);
+
+                if (result.success) {
+                    const row = document.getElementById('ticket-' + btn.dataset.id);
+                    row.querySelector('.status-cell').innerHTML = '<span class="badge bg-danger">Đã hủy</span>';
+                    btn.remove();
+                } else {
+                    btn.disabled = false;
+                }
+            });
+        });
+    </script>
+}

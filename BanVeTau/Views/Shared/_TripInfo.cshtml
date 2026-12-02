@@ -1,0 +1,15 @@
+@* Thông tin tóm tắt một chuyến tàu (dùng ở trang Đặt vé và Chi tiết chuyến) *@
+@model TripItemViewModel
+<table class="table table-sm mb-0">
+    <tr><th class="w-50">Mã chuyến</th><td>@Model.TripCode</td></tr>
+    <tr><th>Tàu</th><td>@Model.TrainCode - @Model.TrainName</td></tr>
+    <tr><th>Tuyến</th><td>@Model.RouteName</td></tr>
+    <tr><th>Ga đi</th><td>@Model.FromStation</td></tr>
+    <tr><th>Ga đến</th><td>@Model.ToStation</td></tr>
+    <tr><th>Khởi hành</th><td class="fw-semibold">@DisplayHelper.DateTimeText(Model.DepartureTime)</td></tr>
+    <tr><th>Đến nơi</th><td>@DisplayHelper.DateTimeText(Model.ArrivalTime)</td></tr>
+    <tr><th>Thời gian</th><td>@DisplayHelper.Duration(Model.DepartureTime, Model.ArrivalTime)</td></tr>
+    <tr><th>Giá vé</th><td class="text-danger fw-bold">@DisplayHelper.Money(Model.TicketPrice)</td></tr>
+    <tr><th>Ghế trống</th><td>@Model.AvailableSeats / @Model.TotalSeats</td></tr>
+    <tr><th>Trạng thái</th><td>@Model.Status.EnumName()</td></tr>
+</table>

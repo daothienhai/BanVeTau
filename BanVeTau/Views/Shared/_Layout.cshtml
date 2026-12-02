@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Bán Vé Tàu Online</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-train-front"></i> Bán Vé Tàu
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index"><i class="bi bi-search"></i> Tìm vé</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Schedule" asp-action="Index"><i class="bi bi-calendar3"></i> Lịch trình</a>
+                        </li>
+
+                        @if (User.IsInRole(AppRoles.Customer))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="MyTickets" asp-action="Index"><i class="bi bi-ticket-perforated"></i> Vé của tôi</a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole(AppRoles.Staff) || User.IsInRole(AppRoles.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Tickets" asp-action="Index"><i class="bi bi-receipt"></i> Quản lý vé</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Statistics" asp-action="Index"><i class="bi bi-bar-chart"></i> Thống kê</a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole(AppRoles.Admin))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-gear"></i> Quản trị
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Trips" asp-action="Index"><i class="bi bi-clock-history"></i> Chuyến tàu</a></li>
+                                    <li><a class="dropdown-item" asp-controller="TrainRoutes" asp-action="Index"><i class="bi bi-signpost-split"></i> Tuyến tàu</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Trains" asp-action="Index"><i class="bi bi-train-front"></i> Đoàn tàu</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Stations" asp-action="Index"><i class="bi bi-geo-alt"></i> Ga tàu</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i> Người dùng &amp; phân quyền</a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person-circle"></i> @User.Identity.Name
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="bi bi-person"></i> Thông tin cá nhân</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key"></i> Đổi mật khẩu</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <!-- Đăng xuất bằng POST + AntiForgery token (chống CSRF) -->
+                                        <form id="logoutForm" asp-controller="Account" asp-action="Logout" method="post">
+                                            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Đăng xuất</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Login"><i class="bi bi-box-arrow-in-right"></i> Đăng nhập</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Register"><i class="bi bi-person-plus"></i> Đăng ký</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container py-4">
+        <partial name="_Alert" />
+        @RenderBody()
+    </main>
+
+    <footer class="border-top bg-white py-3 mt-auto">
+        <div class="container text-muted small d-flex justify-content-between flex-wrap">
+            <span>&copy; @AppClock.Now.Year - Ứng dụng bán vé tàu trực tuyến</span>
+            <span>BTL Lập trình Web nâng cao - ASP.NET Core MVC</span>
+        </div>
+    </footer>
+
+    <!-- Vùng hiển thị thông báo nhanh (toast) cho các thao tác Ajax -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
